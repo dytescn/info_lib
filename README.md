@@ -12,7 +12,7 @@ System Basic Information Repository：`database/info.db` 的 `router` / `setting
 | --- | --- |
 | `router_get` / `router_list` | 读取单条 / 列表 |
 | `router_post` / `router_update` | 新增 / 修改 |
-| `info_get` / `info_list` | 读取单条 / 列表（合并 `note`） |
+| `info_get` / `info_list` | 读取单条 / 列表（合并 `note`；`value_type=secret` 的 `value` 返回 `****`） |
 | `info_post` / `info_update` | 新增 / 修改；`note` 写入 designdb |
 
 ## 构建与测试

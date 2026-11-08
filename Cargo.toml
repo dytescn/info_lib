@@ -1,6 +1,6 @@
 [package]
 name = "info_lib"
-version = "0.1.1"
+version = "0.1.3"
 edition = "2021"
 description = "System basic information repository: router / setting CRUD and designdb notes."
 license = "MIT"

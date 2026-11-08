@@ -209,6 +209,7 @@ pub fn info_list(backend: &dyn Backend, req: InfoListReq) -> AppResult<Value> {
     }
     let mut rows = Vec::with_capacity(list.len());
     for mut row in list {
+        mask_secret(&mut row);
         let note = row
             .get("category")
             .and_then(Value::as_str)
@@ -229,6 +230,7 @@ pub fn info_list(backend: &dyn Backend, req: InfoListReq) -> AppResult<Value> {
 }
 
 fn with_note(backend: &dyn Backend, mut row: Value) -> AppResult<Value> {
+    mask_secret(&mut row);
     let category = row
         .get("category")
         .and_then(Value::as_str)
@@ -244,6 +246,22 @@ fn with_note(backend: &dyn Backend, mut row: Value) -> AppResult<Value> {
         obj.insert("note".to_string(), note);
     }
     Ok(row)
+}
+
+/// 对 `value_type=secret` 的返回值做掩码，避免 info_list / info_get 泄露明文。
+fn mask_secret(row: &mut Value) {
+    if row.get("value_type").and_then(Value::as_str) != Some("secret") {
+        return;
+    }
+    let Some(obj) = row.as_object_mut() else {
+        return;
+    };
+    let masked = obj
+        .get("value")
+        .and_then(Value::as_str)
+        .map(|value| if value.trim().is_empty() { "" } else { "****" })
+        .unwrap_or("");
+    obj.insert("value".to_string(), Value::String(masked.to_string()));
 }
 
 fn build_note(req: NoteReq, fallback_category: Option<&str>) -> AppResult<Note> {
@@ -492,6 +510,45 @@ mod tests {
         .expect("update");
         assert_eq!(row["value"], "en");
         assert_eq!(row["note"]["title"], "基础设置");
+    }
+
+    #[test]
+    fn secret_values_are_masked() {
+        let backend = MemoryBackend::default();
+        let row = info_post(
+            &backend,
+            InfoPostReq {
+                key: "api_key".to_string(),
+                title: Some("API Key".to_string()),
+                value: Some("sk-123456".to_string()),
+                value_type: Some("secret".to_string()),
+                category: Some("base".to_string()),
+                description: None,
+                note: None,
+            },
+        )
+        .expect("post secret");
+        assert_eq!(row["value"], "****");
+
+        let row = info_get(
+            &backend,
+            InfoGetReq {
+                id: None,
+                key: Some("api_key".to_string()),
+            },
+        )
+        .expect("get secret");
+        assert_eq!(row["value"], "****");
+
+        let list = info_list(
+            &backend,
+            InfoListReq {
+                category: Some("base".to_string()),
+                ..Default::default()
+            },
+        )
+        .expect("list secret");
+        assert_eq!(list["list"][0]["value"], "****");
     }
 
     #[test]
