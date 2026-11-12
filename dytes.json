@@ -1,7 +1,7 @@
 {
   "name": "info_lib",
   "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "system basic information repository",
   "keywords": [
     "info",
@@ -14,8 +14,8 @@
   "type": "sys",
   "license": "MIT",
   "dependencies-sys": {
-    "database": "1.0.3",
-    "designdb": "1.0.1"
+    "database": "1.0.6",
+    "designdb": "1.0.4"
   },
   "platform-exports": {
     "windows": {

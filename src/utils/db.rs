@@ -4,7 +4,10 @@ use serde_json::Value;
 use std::ffi::{c_char, c_int, CStr, CString};
 use std::sync::OnceLock;
 
-const OUT_BUF_SIZE: usize = 65536;
+/// database 1.0.5+ 约定 `json_out` 至少 1 MiB。
+const DB_OUT_BUF_SIZE: usize = 1024 * 1024;
+/// designdb 1.0.3 起单次响应上限 16 MiB。
+const DESIGNDB_OUT_BUF_SIZE: usize = 16 * 1024 * 1024;
 #[cfg(windows)]
 const DATABASE_LIB: &str = "./libary/database.dll";
 #[cfg(target_os = "linux")]
@@ -33,14 +36,14 @@ fn load(slot: &'static OnceLock<Library>, path: &str, db_code: i32) -> AppResult
     Ok(slot.get().expect("library just set"))
 }
 
-fn call(lib: &Library, symbol: &[u8], body: Value, db_code: i32) -> AppResult<Value> {
+fn call(lib: &Library, symbol: &[u8], body: Value, db_code: i32, out_buf_size: usize) -> AppResult<Value> {
     let func: libloading::Symbol<'_, FfiFn> = unsafe {
         lib.get(symbol)
             .map_err(|e| AppError::new(db_code, format!("dlsym failed: {e}")))?
     };
     let req = CString::new(body.to_string())
         .map_err(|_| AppError::new(400102, "request json contains \0"))?;
-    let mut out = vec![0u8; OUT_BUF_SIZE];
+    let mut out = vec![0u8; out_buf_size];
     let ret = unsafe { func(req.as_ptr(), out.as_mut_ptr() as *mut c_char) };
     let text = unsafe { CStr::from_ptr(out.as_ptr() as *const c_char) }
         .to_str()
@@ -79,9 +82,10 @@ fn designdb() -> AppResult<&'static Library> {
 pub fn query(sql: &str) -> AppResult<Vec<Value>> {
     let value = call(
         database()?,
-        b"post_db_query",
-        serde_json::json!({ "path": "./info", "sql": sql }),
+        b"db_query",
+        serde_json::json!({ "path": "info", "sql": sql }),
         500100,
+        DB_OUT_BUF_SIZE,
     )?;
     Ok(value
         .get("data")
@@ -101,9 +105,10 @@ pub fn query_count(sql: &str) -> AppResult<i64> {
 pub fn insert(sql: &str) -> AppResult<()> {
     call(
         database()?,
-        b"post_db_insert",
-        serde_json::json!({ "path": "./info", "sql": sql }),
+        b"db_insert",
+        serde_json::json!({ "path": "info", "sql": sql }),
         500100,
+        DB_OUT_BUF_SIZE,
     )?;
     Ok(())
 }
@@ -111,9 +116,10 @@ pub fn insert(sql: &str) -> AppResult<()> {
 pub fn update(sql: &str) -> AppResult<()> {
     call(
         database()?,
-        b"post_db_update",
-        serde_json::json!({ "path": "./info", "sql": sql }),
+        b"db_update",
+        serde_json::json!({ "path": "info", "sql": sql }),
         500100,
+        DB_OUT_BUF_SIZE,
     )?;
     Ok(())
 }
@@ -121,9 +127,10 @@ pub fn update(sql: &str) -> AppResult<()> {
 pub fn create_table(table: &str, schema: &str) -> AppResult<()> {
     call(
         database()?,
-        b"post_db_create",
-        serde_json::json!({ "path": "./info", "table": table, "schema": schema }),
+        b"db_create",
+        serde_json::json!({ "path": "info", "table": table, "schema": schema }),
         500100,
+        DB_OUT_BUF_SIZE,
     )?;
     Ok(())
 }
@@ -138,6 +145,7 @@ pub fn designdb_query(collection: &str, filter: Value) -> AppResult<Vec<Value>> 
             "filter": filter,
         }),
         500101,
+        DESIGNDB_OUT_BUF_SIZE,
     )?;
     Ok(value
         .get("data")
@@ -156,6 +164,7 @@ pub fn designdb_insert(collection: &str, doc: Value) -> AppResult<()> {
             "doc": doc,
         }),
         500101,
+        DESIGNDB_OUT_BUF_SIZE,
     )?;
     Ok(())
 }
@@ -172,6 +181,7 @@ pub fn designdb_update(collection: &str, filter: Value, update: Value) -> AppRes
             "update": { "$set": update },
         }),
         500101,
+        DESIGNDB_OUT_BUF_SIZE,
     )?;
     Ok(())
 }
