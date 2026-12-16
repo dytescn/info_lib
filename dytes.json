@@ -1,7 +1,7 @@
 {
   "name": "info_lib",
   "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "system basic information repository",
   "keywords": [
     "info",
@@ -19,13 +19,16 @@
   },
   "platform-exports": {
     "windows": {
-      "./target/release/info_lib.dll": "info_lib.dll"
+      "./target/release/info_lib.dll": "info_lib.dll",
+      "./docs/mcp.md": "mcp.md"
     },
     "linux": {
-      "./target/release/libinfo_lib.so": "info_lib.so"
+      "./target/release/libinfo_lib.so": "info_lib.so",
+      "./docs/mcp.md": "mcp.md"
     },
     "macos": {
-      "./target/release/libinfo_lib.dylib": "info_lib.dylib"
+      "./target/release/libinfo_lib.dylib": "info_lib.dylib",
+      "./docs/mcp.md": "mcp.md"
     }
   }
 }

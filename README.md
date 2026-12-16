@@ -2,6 +2,7 @@
 
 System Basic Information Repository：`database/info.db` 的 `router` / `setting`
 读写，以及 `designdb/setting.setting_note` 分类对象。
+**本库就是 `setting_lib`**：基础信息 / 设置的读写修改统一走 `info_lib`（`router_*` / `info_*`）。
 
 `dytes.json` 的 `dependencies-sys` 声明 `database`、`designdb`；两者都以
 `./libary/*.dll` 形式在运行时加载。
@@ -14,6 +15,10 @@ System Basic Information Repository：`database/info.db` 的 `router` / `setting
 | `router_post` / `router_update` | 新增 / 修改 |
 | `info_get` / `info_list` | 读取单条 / 列表（合并 `note`；`value_type=secret` 的 `value` 返回 `****`） |
 | `info_post` / `info_update` | 新增 / 修改；`note` 写入 designdb |
+
+## 文档
+
+- [docs/mcp.md](docs/mcp.md)：MCP 工具规范（8 个工具、输入 / 输出 Schema、错误码与安全约定）。
 
 ## 构建与测试
 
