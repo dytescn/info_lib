@@ -1,11 +1,11 @@
 # info_lib MCP 服务
 
-> 状态：接口文档（对应 `info_lib` 0.1.8 的 FFI）
-> 更新日期：2026-12-15
+> 状态：接口文档（对应 `info_lib` 0.2.0 的 FFI）
+> 更新日期：2026-12-21
 > 打包产物：`target/release/info_lib.dll`
-> 底层接口：`post_router_*`（路由）、`post_info_*`（设置 + 分类 note）
+> 底层接口：`post_router_*`（路由）、`post_info_*`（设置 + 分类 note）、`post_app_info`（应用元信息）
 
-本文把 `info_lib` 的 8 个 FFI 接口整理为 MCP 工具：工具名、输入 / 输出结构、
+本文把 `info_lib` 的 9 个 FFI 接口整理为 MCP 工具：工具名、输入 / 输出结构、
 错误语义与实现注意事项。MCP server 由宿主实现，底层通过 FFI 调用
 `info_lib.dll`，也可以直接依赖本 crate 的 `rlib`。
 
@@ -14,6 +14,8 @@
 - `router_*`：`database/info.db` 的 `routers` 表（侧边栏 / 页面路由）；
 - `info_*`：`database/info.db` 的 `setting` 表，并把 `note` 分类对象写入
   `designdb/setting.setting_note`；
+- `app_info`：读取当前工作目录 `dytes.json` 的应用元信息（`author` / `name` /
+  `version` / `description` / `license` / `type` / `uuid` / `keywords`）；
 - 首次调用惰性创建 `routers` / `setting` 表；不提供删除与 `setup` 接口。
 
 **`info_lib` 就是 `setting_lib`**：本项目的基础信息 / 设置读写修改统一由
@@ -45,6 +47,7 @@
 | `info_setting_list` | `info_list` | `post_info_list` | 只读 | 设置项分页列表（含 note；secret 掩码） |
 | `info_setting_post` | `info_post` | `post_info_post` | 写 | 新增设置项，可 upsert `note` |
 | `info_setting_update` | `info_update` | `post_info_update` | 写 | 修改设置项，可 upsert `note` |
+| `info_app_info` | `app_info` | `post_app_info` | 只读 | 读取当前目录 `dytes.json` 的应用元信息 |
 
 > 别名（兼容旧文档 / 宿主命名）：`setting_get` / `setting_list` / `setting_set` /
 > `setting_update` 均映射到对应的 `info_setting_*` 工具（底层 FFI 仍为
@@ -72,8 +75,8 @@ int post_router_list(const char *json_in, char *json_out);
 | 项 | 约定 |
 | --- | --- |
 | `json_in` | NUL 结尾 UTF-8 JSON |
-| `json_out` | 至少 65536 字节（含结尾 NUL） |
-| 返回值 | `0` 已写入；`-1` 输出指针为空；`-2` 输出超过 64 KiB |
+| `json_out` | 至少 1 MB（1048576 字节，含结尾 NUL） |
+| 返回值 | `0` 已写入；`-1` 输出指针为空；`-2` 输出超过 1 MB |
 | 字段命名 | `snake_case` |
 | 分页 | `page` 从 1 开始 |
 
@@ -91,7 +94,8 @@ int post_router_list(const char *json_in, char *json_out);
 | `409100` | 设置键冲突（`setting.key` 已存在） |
 | `500100` | `database` / SQLite 操作失败 |
 | `500101` | `designdb` / PoloDB 操作失败 |
-| `500900` | 输出超过 64 KiB |
+| `500300` | 当前目录 / `dytes.json` 读取或解析失败 |
+| `500900` | 输出超过 1 MB |
 
 ---
 
@@ -290,6 +294,28 @@ int post_router_list(const char *json_in, char *json_out);
 
 ---
 
+### 4.9 `info_app_info`
+
+请求：`{}`（可省略或 null）。
+
+响应 `data`：当前工作目录 `dytes.json` 的白名单字段：
+
+```json
+{
+  "author": "funxdata",
+  "name": "dowell_show_disk",
+  "version": "0.1.0",
+  "description": "dowell_show_disk package",
+  "type": "app",
+  "uuid": "7a98ba95-8925-45c0-b128-da0cef707ec7"
+}
+```
+
+- 仅返回 `author` / `name` / `version` / `description` / `license` / `type` / `uuid` /
+  `keywords` 中存在字段，不暴露 `dependencies-*` / `exports` 等配置；
+- 当前目录没有 `dytes.json` 返回 `404100`；读取或解析失败返回 `500300`；
+- 用于界面展示应用作者 / 名称等元信息（如 `init_ui` 侧边栏左下角）。
+
 ## 5. MCP 工具 Schema 示例
 
 ### 5.1 `info_setting_get`
@@ -363,6 +389,7 @@ int post_router_list(const char *json_in, char *json_out);
 | `info_router_list` | `{ "list": [], "page": 1, "page_size": 100, "total": 0 }` |
 | `info_setting_get` / `info_setting_post` / `info_setting_update` | 设置项对象（含 `note`） |
 | `info_setting_list` | `{ "list": [], "page": 1, "page_size": 50, "total": 0 }` |
+| `info_app_info` | 当前目录 `dytes.json` 的白名单字段：`author` / `name` / `version` / `description` / `license` / `type` / `uuid` / `keywords` |
 
 ---
 
@@ -379,14 +406,14 @@ let lib = unsafe { Library::new("info_lib.dll")? };
 let f: Symbol<unsafe extern "C" fn(*const c_char, *mut c_char) -> i32> =
     unsafe { lib.get(b"post_info_list\0")? };
 let input = CString::new(r#"{"category":"base","page":1,"page_size":50}"#)?;
-let mut out = vec![0 as c_char; 64 * 1024];
+let mut out = vec![0 as c_char; 1024 * 1024];
 let ret = unsafe { f(input.as_ptr(), out.as_mut_ptr()) };
 assert_eq!(ret, 0);
 ```
 
 ### 7.2 缓冲区与并发
 
-- 固定 **64 KiB**（含 NUL）；`-2` 时不保证内容完整，应扩容重试或报内部错误；
+- 固定 **1 MB**（含 NUL）；`-2` 时不保证内容完整，应扩容重试或报内部错误；
 - 调用会通过 FFI `database.dll` / `designdb` 同步读写，建议 MCP server 串行化写操作；
 - 首次调用惰性建表；`router_post` / `info_post` 的幂等性需由调用方控制（冲突返回 `409100`）。
 
@@ -405,11 +432,11 @@ assert_eq!(ret, 0);
 
 | 项 | 值 |
 | --- | --- |
-| 包名 / 版本 | `info_lib` / 0.1.8 |
+| 包名 / 版本 | `info_lib` / 0.2.0 |
 | 发布产物 | `info_lib.dll` |
-| 端点数 | 8 |
+| 端点数 | 9 |
 | 平台 | Windows / Linux / macOS（`platform-exports`） |
-| 输出缓冲 | 64 KiB |
+| 输出缓冲 | 1 MB |
 
 升级时：
 

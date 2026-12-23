@@ -8,7 +8,7 @@ fn call(
     f: unsafe extern "C" fn(*const c_char, *mut c_char) -> i32,
     input: Option<&CStr>,
 ) -> (i32, Value) {
-    let mut out = vec![0u8; 65536];
+    let mut out = vec![0u8; 1024 * 1024];
     let ret = unsafe {
         f(
             input.map_or(std::ptr::null(), CStr::as_ptr),

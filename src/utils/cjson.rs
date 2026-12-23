@@ -3,7 +3,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use std::ffi::{c_char, c_int, CStr};
 
-pub const MAX_OUTPUT_LEN: usize = 65536;
+pub const MAX_OUTPUT_LEN: usize = 1024 * 1024;
 
 #[allow(clippy::not_unsafe_ptr_arg_deref)] // FFI 入口，指针有效性由调用方保证
 pub fn parse_json<T: DeserializeOwned>(json_in: *const c_char) -> AppResult<T> {
@@ -30,7 +30,7 @@ fn write_json_out(json_out: *mut c_char, value: Value) -> c_int {
     let text = value.to_string();
     let bytes = text.as_bytes();
     if bytes.len() + 1 > MAX_OUTPUT_LEN {
-        let fallback = r#"{"code":500900,"data":{},"msg":"response exceeds 64KB"}"#;
+        let fallback = r#"{"code":500900,"data":{},"msg":"response exceeds 1MB"}"#;
         unsafe {
             std::ptr::copy_nonoverlapping(fallback.as_ptr(), json_out as *mut u8, fallback.len());
             *json_out.add(fallback.len()) = 0;

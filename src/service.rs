@@ -6,6 +6,7 @@ use crate::model::{
 use crate::utils::error::{AppError, AppResult};
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
+use std::path::Path;
 
 const ROUTER_FIELDS: &[&str] = &[
     "title",
@@ -30,6 +31,47 @@ const VALUE_TYPES: &[&str] = &[
     "string", "number", "boolean", "json", "array", "date", "enum", "path", "url", "color",
     "secret",
 ];
+const APP_INFO_FIELDS: &[&str] = &[
+    "author",
+    "name",
+    "version",
+    "description",
+    "license",
+    "type",
+    "uuid",
+    "keywords",
+];
+
+/// 读取当前工作目录 `dytes.json` 中的应用元信息（author / name / version 等）。
+pub fn app_info() -> AppResult<Value> {
+    let cwd = std::env::current_dir()
+        .map_err(|e| AppError::new(500300, format!("读取当前目录失败: {e}")))?;
+    app_info_from_dir(&cwd)
+}
+
+/// 读取指定目录 `dytes.json` 的展示字段；只返回白名单字段，不暴露依赖与导出配置。
+pub fn app_info_from_dir(dir: &Path) -> AppResult<Value> {
+    let path = dir.join("dytes.json");
+    let text = std::fs::read_to_string(&path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            AppError::not_found(format!("未找到当前目录 dytes.json: {}", path.display()))
+        } else {
+            AppError::new(500300, format!("读取 dytes.json 失败: {e}"))
+        }
+    })?;
+    let manifest: Value = serde_json::from_str(&text)
+        .map_err(|e| AppError::new(500300, format!("解析 dytes.json 失败: {e}")))?;
+    let Some(obj) = manifest.as_object() else {
+        return Err(AppError::new(500300, "dytes.json 必须是 JSON 对象"));
+    };
+    let mut out = Map::new();
+    for key in APP_INFO_FIELDS {
+        if let Some(value) = obj.get(*key) {
+            out.insert((*key).to_string(), value.clone());
+        }
+    }
+    Ok(Value::Object(out))
+}
 
 pub fn router_get(backend: &dyn Backend, req: RouterGetReq) -> AppResult<Value> {
     backend.ensure_router()?;
@@ -614,5 +656,51 @@ mod tests {
         let row = post_info(&backend, "k1", Some(note));
         assert_eq!(row["note"]["key"], "base");
         assert_eq!(row["note"]["language"], "default");
+    }
+
+    #[test]
+    fn app_info_reads_author_from_dytes_json() {
+        let dir = std::env::temp_dir().join(format!("info-lib-app-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        std::fs::write(
+            dir.join("dytes.json"),
+            r#"{"name":"demo","author":"funxdata","version":"1.2.3","uuid":"u1","keywords":["a"],"exports":{"./x":"x"}}"#,
+        )
+        .expect("write dytes.json");
+
+        let info = app_info_from_dir(&dir).expect("app info");
+        assert_eq!(info["author"], "funxdata");
+        assert_eq!(info["name"], "demo");
+        assert_eq!(info["version"], "1.2.3");
+        assert_eq!(info["uuid"], "u1");
+        assert!(info.get("exports").is_none());
+
+        std::fs::remove_dir_all(&dir).expect("clean temp dir");
+    }
+
+    #[test]
+    fn app_info_missing_file_returns_404100() {
+        let dir = std::env::temp_dir().join(format!("info-lib-missing-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+
+        let err = app_info_from_dir(&dir).unwrap_err();
+        assert_eq!(err.code, 404100);
+
+        std::fs::remove_dir_all(&dir).expect("clean temp dir");
+    }
+
+    #[test]
+    fn app_info_rejects_invalid_manifest() {
+        let dir = std::env::temp_dir().join(format!("info-lib-bad-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        std::fs::write(dir.join("dytes.json"), "[]").expect("write invalid manifest");
+
+        let err = app_info_from_dir(&dir).unwrap_err();
+        assert_eq!(err.code, 500300);
+
+        std::fs::remove_dir_all(&dir).expect("clean temp dir");
     }
 }
