@@ -1,7 +1,7 @@
 {
   "name": "info_lib",
   "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "system basic information repository",
   "keywords": [
     "info",
@@ -18,17 +18,30 @@
     "designdb": "1.0.4"
   },
   "platform-exports": {
-    "windows": {
+    "windows_x64": {
       "./target/release/info_lib.dll": "info_lib.dll",
-      "./docs/mcp.md": "mcp.md"
+      "./docs/mcp.md": "mcp.md",
+      "./mcp.json": "mcp.json"
     },
-    "linux": {
+    "linux_x64": {
       "./target/release/libinfo_lib.so": "info_lib.so",
-      "./docs/mcp.md": "mcp.md"
+      "./docs/mcp.md": "mcp.md",
+      "./mcp.json": "mcp.json"
     },
-    "macos": {
+    "linux_arm64": {
+      "./target/release/libinfo_lib.so": "info_lib.alib",
+      "./docs/mcp.md": "mcp.md",
+      "./mcp.json": "mcp.json"
+    },
+    "macos_x64": {
       "./target/release/libinfo_lib.dylib": "info_lib.dylib",
-      "./docs/mcp.md": "mcp.md"
+      "./docs/mcp.md": "mcp.md",
+      "./mcp.json": "mcp.json"
+    },
+    "macos_arm64": {
+      "./target/release/libinfo_lib.dylib": "info_lib.dylib",
+      "./docs/mcp.md": "mcp.md",
+      "./mcp.json": "mcp.json"
     }
   }
 }

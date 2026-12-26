@@ -1,0 +1,533 @@
+{
+  "tools": [
+    {
+      "name": "info_router_get",
+      "ffi_symbol": "post_router_get",
+      "title": "获取单条路由",
+      "description": "获取单条路由",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "路由 id（必填）"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_router_get"
+    },
+    {
+      "name": "info_router_list",
+      "ffi_symbol": "post_router_list",
+      "title": "查询路由列表",
+      "description": "查询路由列表",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parent_id": {
+            "type": "integer",
+            "description": "按父路由过滤"
+          },
+          "hide": {
+            "type": "integer",
+            "description": "0 / 1"
+          },
+          "path": {
+            "type": "string",
+            "description": "精确匹配"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "title / path 模糊匹配"
+          },
+          "page": {
+            "type": "integer",
+            "description": "默认 1"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "默认 100，上限 500"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_router_list"
+    },
+    {
+      "name": "info_router_post",
+      "ffi_symbol": "post_router_post",
+      "title": "新增路由",
+      "description": "新增路由",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "路由 id（省略时自增）"
+          },
+          "title": {
+            "type": "string",
+            "description": "路由标题"
+          },
+          "icon": {
+            "type": "string",
+            "description": "图标"
+          },
+          "hide": {
+            "type": "integer",
+            "description": "0 / 1"
+          },
+          "path": {
+            "type": "string",
+            "description": "路由路径"
+          },
+          "url": {
+            "type": "string",
+            "description": "页面脚本地址"
+          },
+          "show": {
+            "type": "integer",
+            "description": "0 / 1"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "父路由 id"
+          },
+          "level": {
+            "type": "integer",
+            "description": "层级"
+          }
+        },
+        "required": [
+          "title",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_router_post"
+    },
+    {
+      "name": "info_router_update",
+      "ffi_symbol": "post_router_update",
+      "title": "修改路由",
+      "description": "修改路由",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "路由 id（必填）"
+          },
+          "title": {
+            "type": "string",
+            "description": "路由标题"
+          },
+          "icon": {
+            "type": "string",
+            "description": "图标"
+          },
+          "hide": {
+            "type": "integer",
+            "description": "0 / 1"
+          },
+          "path": {
+            "type": "string",
+            "description": "路由路径"
+          },
+          "url": {
+            "type": "string",
+            "description": "页面脚本地址"
+          },
+          "show": {
+            "type": "integer",
+            "description": "0 / 1"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "父路由 id"
+          },
+          "level": {
+            "type": "integer",
+            "description": "层级"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_router_update"
+    },
+    {
+      "name": "info_setting_get",
+      "ffi_symbol": "post_info_get",
+      "title": "获取单条设置项（含 note；secret 掩码）",
+      "description": "获取单条设置项（含 note；secret 掩码）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "设置项 id（id / key 至少一个）"
+          },
+          "key": {
+            "type": "string",
+            "description": "设置项 key（id / key 至少一个）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_setting_get"
+    },
+    {
+      "name": "info_setting_list",
+      "ffi_symbol": "post_info_list",
+      "title": "设置项分页列表（含 note；secret 掩码）",
+      "description": "设置项分页列表（含 note；secret 掩码）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "按分类过滤"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "key / title / description 模糊匹配"
+          },
+          "page": {
+            "type": "integer",
+            "description": "默认 1"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "默认 50，上限 200"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_setting_list"
+    },
+    {
+      "name": "info_setting_post",
+      "ffi_symbol": "post_info_post",
+      "title": "新增设置项，可 upsert note",
+      "description": "新增设置项，可 upsert note",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "设置项 key（必填）"
+          },
+          "title": {
+            "type": "string",
+            "description": "设置项标题"
+          },
+          "value": {
+            "type": "string",
+            "description": "设置值"
+          },
+          "value_type": {
+            "type": "string",
+            "description": "值类型（如 string / enum / secret）"
+          },
+          "category": {
+            "type": "string",
+            "description": "分类"
+          },
+          "description": {
+            "type": "string",
+            "description": "说明"
+          },
+          "note": {
+            "type": "object",
+            "description": "分类 note 对象（key / language / title / description）"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_setting_post"
+    },
+    {
+      "name": "info_setting_update",
+      "ffi_symbol": "post_info_update",
+      "title": "修改设置项，可 upsert note",
+      "description": "修改设置项，可 upsert note",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "设置项 id（id / key 至少一个）"
+          },
+          "key": {
+            "type": "string",
+            "description": "设置项 key（定位用，不能修改）"
+          },
+          "title": {
+            "type": "string",
+            "description": "设置项标题"
+          },
+          "value": {
+            "type": "string",
+            "description": "设置值"
+          },
+          "value_type": {
+            "type": "string",
+            "description": "值类型（如 string / enum / secret）"
+          },
+          "category": {
+            "type": "string",
+            "description": "分类"
+          },
+          "description": {
+            "type": "string",
+            "description": "说明"
+          },
+          "note": {
+            "type": "object",
+            "description": "分类 note 对象（key / language / title / description）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_setting_update"
+    },
+    {
+      "name": "info_app_info",
+      "ffi_symbol": "post_app_info",
+      "title": "读取当前目录 dytes.json 的应用元信息",
+      "description": "读取当前目录 dytes.json 的应用元信息",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "响应数据"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "6be1125d-28d9-464f-89c1-ffa51db61ce7:info_app_info"
+    }
+  ]
+}
